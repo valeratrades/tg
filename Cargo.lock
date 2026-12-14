@@ -3715,7 +3715,7 @@ dependencies = [
 
 [[package]]
 name = "tg"
-version = "0.9.10"
+version = "0.9.11"
 dependencies = [
  "ask_llm",
  "clap",

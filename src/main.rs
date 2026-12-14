@@ -147,6 +147,7 @@ enum UpdateAction {
 	},
 }
 #[derive(Args, Clone, Debug)]
+#[command(group(clap::ArgGroup::new("attachments").multiple(true)))]
 struct SendArgs {
 	/// Pattern to match channel/topic name (uses fzf if multiple matches)
 	#[arg(short, long)]
@@ -158,10 +159,13 @@ struct SendArgs {
 	#[arg(short, long)]
 	topic_id: Option<u64>,
 	/// File to attach. Repeat for several.
-	#[arg(short, long = "document", value_name = "PATH")]
+	#[arg(short, long = "document", value_name = "PATH", group = "attachments")]
 	documents: Vec<PathBuf>,
+	/// Screenshot to attach: a file, or a directory to take the newest file of. Bare: $SCREENSHOTS_HOME, else ~/tmp/Screenshots
+	#[arg(short, long, value_name = "PATH", num_args = 0..=1, group = "attachments")]
+	screenshot: Option<Option<PathBuf>>,
 	/// Send inlinable attachments (png/jpg/webp ≤10MB) as photos rather than files
-	#[arg(short, long, requires = "documents")]
+	#[arg(short, long, requires = "attachments")]
 	inline: bool,
 	/// Message to send. Pass '-' to read from stdin.
 	message: Option<MaybeStdin<String>>,
@@ -293,12 +297,37 @@ async fn run(command: Commands, token: Option<String>, settings: Arc<LiveSetting
 		Commands::Server(_) => unreachable!("dispatched in main, where it can own its own runtimes"),
 		Commands::Send(args) => {
 			let content = args.message.as_ref().map(|m| m.to_string()).unwrap_or_default();
-			if content.is_empty() && args.documents.is_empty() {
-				bail!("Nothing to send: pass a message, an attachment (-d), or both");
+			let mut documents = args.documents.clone();
+			if let Some(path) = &args.screenshot {
+				let path = match path {
+					Some(p) => p.clone(),
+					None => std::env::var_os("SCREENSHOTS_HOME")
+						.map(PathBuf::from)
+						.unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").expect("HOME is set in any login session")).join("tmp/Screenshots")),
+				};
+				let path = match path.is_dir() {
+					true => {
+						let mut newest = None;
+						for entry in std::fs::read_dir(&path).map_err(|e| eyre!("Screenshots dir {}: {e}", path.display()))? {
+							let entry = entry?;
+							if entry.file_type()?.is_file() {
+								let mtime = entry.metadata()?.modified()?;
+								if newest.as_ref().is_none_or(|(t, _)| mtime > *t) {
+									newest = Some((mtime, entry.path()));
+								}
+							}
+						}
+						newest.ok_or_else(|| eyre!("No files in screenshots dir {}", path.display()))?.1
+					}
+					false => path,
+				};
+				documents.push(path);
+			}
+			if content.is_empty() && documents.is_empty() {
+				bail!("Nothing to send: pass a message, an attachment (-d/-s), or both");
 			}
 			// Fail here rather than minutes later in the server's drain worker
-			let documents = args
-				.documents
+			let documents = documents
 				.iter()
 				.map(|p| p.canonicalize().map_err(|e| eyre!("Attachment {}: {e}", p.display())))
 				.collect::<Result<Vec<_>>>()?;

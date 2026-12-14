@@ -63,6 +63,8 @@ tg send -g 2244305221 -t 7 "direct by IDs"
 tg send -c journal -d shot.png "caption"      # attach a file
 tg send -c journal -i -d shot.png             # -i renders png/jpg/webp ≤10MB as a photo
 tg send -c journal -d a.png -d b.pdf          # one message per attachment
+tg send -c journal "caption" -s               # newest file in $SCREENSHOTS_HOME (else ~/tmp/Screenshots)
+tg send -c journal -s ~/shot.png              # -s also takes a file, or a dir to take the newest of
 ```
 
 ##### List

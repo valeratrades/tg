@@ -25,6 +25,10 @@ non_kebab_case_bins = "allow"
 [workspace.lints.clippy]
 if_not_else = "warn"
 integer_division = "warn"
+disallowed_methods = "deny"
+float_cmp = "allow"
+len_zero = "allow"
+undocumented_unsafe_blocks = "warn"
 
 [workspace.dependencies]
 ask_llm = { version = "3.12.1", default-features = false }

@@ -88,6 +88,32 @@ fn send_multiple_documents_without_caption() {
 	assert!(sent.contains(&format!("[photo:{b}] ")), "second not sent: {sent}");
 }
 
+/// Bare `-s` attaches the newest file of $SCREENSHOTS_HOME.
+#[test]
+fn send_screenshot_picks_newest_in_dir() {
+	let mut ctx = common::TestCtx::new();
+	ctx.start_server();
+
+	let dir = ctx.tmp.path().join("shots");
+	std::fs::create_dir(&dir).unwrap();
+	for (name, age) in [("old.png", 60), ("new.png", 0), ("older.png", 120)] {
+		let f = std::fs::File::create(dir.join(name)).unwrap();
+		f.set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(age)).unwrap();
+	}
+	let out = ctx
+		.cmd()
+		.env("SCREENSHOTS_HOME", &dir)
+		.args(["send", "-g", &common::GROUP_ID.to_string(), "-t", &common::TOPIC_ID.to_string(), "cap", "-s"])
+		.output()
+		.unwrap();
+	assert!(out.status.success(), "send failed: {}", String::from_utf8_lossy(&out.stderr));
+
+	ctx.wait_topic(|c| c.contains("cap <!-- msg:"));
+	let newest = dir.join("new.png").canonicalize().unwrap();
+	let sent = ctx.mock_sent();
+	assert!(sent.contains(&format!("[document:{}] cap", newest.display())), "newest not sent: {sent}");
+}
+
 /// A path that does not exist fails at the CLI, before anything is buffered.
 #[test]
 fn send_missing_document_fails_before_buffering() {

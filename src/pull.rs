@@ -923,7 +923,7 @@ async fn download_and_transcribe(client: &Client, doc: &tl::types::Document) -> 
 		std::io::Write::write_all(&mut ogg, &chunk)?;
 	}
 
-	ask_llm::transcribe(ogg.path()).await
+	ask_llm::transcribe(ogg.path(), ask_llm::transcribe::Model::Whisper, &Default::default()).await
 }
 /// Merge MTProto messages into a topic file
 async fn merge_mtproto_messages_to_file(

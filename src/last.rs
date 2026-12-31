@@ -1,4 +1,4 @@
-use std::io::Write as _;
+use std::{fmt::Write as _, io::Write as _};
 
 use eyre::Result;
 use jiff::civil::Date;
@@ -20,7 +20,7 @@ pub async fn run(count: usize, config: &LiveSettings) -> Result<()> {
 		return Ok(());
 	}
 
-	print_message_groups(&group_consecutive(last_n));
+	print!("{}", format_message_groups(&group_consecutive(last_n)));
 
 	Ok(())
 }
@@ -103,18 +103,20 @@ pub(crate) fn group_consecutive(messages: &[RawMessage]) -> Vec<(&str, &str, Vec
 	groups
 }
 
-pub(crate) fn print_message_groups(groups: &[(&str, &str, Vec<&RawMessage>)]) {
+pub(crate) fn format_message_groups(groups: &[(&str, &str, Vec<&RawMessage>)]) -> String {
+	let mut out = String::new();
 	for (i, (group_name, topic_name, messages)) in groups.iter().enumerate() {
 		if i > 0 {
-			println!();
+			out.push('\n');
 		}
-		println!("## {group_name}/{topic_name}");
+		writeln!(out, "## {group_name}/{topic_name}").expect("String writes are infallible");
 		for msg in messages {
 			let display_content = format_display_content(&msg.content, msg.is_voice);
 			let time_str = format_message_time(msg);
-			println!("[{time_str}] {display_content}");
+			writeln!(out, "[{time_str}] {display_content}").expect("String writes are infallible");
 		}
 	}
+	out
 }
 
 fn format_message_time(msg: &RawMessage) -> String {

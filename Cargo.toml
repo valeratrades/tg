@@ -9,7 +9,7 @@ repository = "https://github.com/valeratrades/tg"
 include = ["src/**/*", "LICENSE", "README.md", ".cargo/*", "build.rs"]
 
 [package.metadata.cargo-machete]
-ignored = ["color-eyre"]
+ignored = ["color-eyre", "glass_pumpkin"]
 rand = "0.8.5"
 
 [workspace]
@@ -29,9 +29,10 @@ disallowed_methods = "deny"
 float_cmp = "allow"
 len_zero = "allow"
 undocumented_unsafe_blocks = "warn"
+len_without_is_empty = "allow"
 
 [workspace.dependencies]
-ask_llm = { version = "3.12.1", default-features = false }
+ask_llm = { version = "3.13.1", default-features = false }
 clap = "4.5.54"
 clap-stdin = "0.8"
 clap_complete = "4"
@@ -40,6 +41,7 @@ config = "0.15.19"
 derive_more = "2"
 eyre = "0.6.12"
 futures-util = "0.3.31"
+glass_pumpkin = "=2.0.0-rc0" # grammers-crypto 0.10 asks for ^2.0.0-rc0, but does not compile against 2.0.0
 grammers-client = "=0.10.0"
 grammers-mtsender = "=0.10.0"
 grammers-session = "=0.10.0"
@@ -77,6 +79,7 @@ config = { workspace = true }
 derive_more = { workspace = true, features = ["display", "from_str"] }
 eyre = { workspace = true }
 futures-util = { workspace = true }
+glass_pumpkin = { workspace = true }
 grammers-client = { workspace = true }
 grammers-mtsender = { workspace = true }
 grammers-session = { workspace = true }

@@ -240,12 +240,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "base16ct"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd307490d624467aa6f74b0eabb77633d1f758a7b25f12bceb0b22e08d9726f6"
-
-[[package]]
 name = "base64"
 version = "0.22.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -727,19 +721,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
 
 [[package]]
-name = "crypto-bigint"
-version = "0.7.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c20ddcb723ddbfd26159cd407e040dcfd3b07b1021a0d9548a8a63d3bdd47ddd"
-dependencies = [
- "cpubits",
- "ctutils",
- "num-traits",
- "rand_core",
- "serdect",
-]
-
-[[package]]
 name = "crypto-common"
 version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -756,16 +737,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
 dependencies = [
  "hybrid-array",
-]
-
-[[package]]
-name = "crypto-primes"
-version = "0.7.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3633a51a39c69ebbaa4feaa694bd83d241e4093901c84a0963b19d9bb3f0cf8f"
-dependencies = [
- "crypto-bigint",
- "rand_core",
 ]
 
 [[package]]
@@ -1460,18 +1431,16 @@ checksum = "2b83c778dfa203a4d6e56e6669997027f9ff599f84068cb77b1384f4f2a6628b"
 
 [[package]]
 name = "glass_pumpkin"
-version = "2.0.0"
+version = "2.0.0-rc0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6ff9ef01d1ba41822349a2a9970e706dc6035637957cdddecf32482a8a90e86e"
+checksum = "ec260059e5d59a4899d78dff8bf59abf81f8f5b3b44e9d3ba25c9dade1390a36"
 dependencies = [
- "crypto-bigint",
- "crypto-primes",
  "getrandom 0.4.4",
- "num-bigint 0.5.1",
+ "num-bigint",
  "num-integer",
  "num-traits",
+ "once_cell",
  "rand_core",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -1510,7 +1479,7 @@ dependencies = [
  "getrandom 0.4.4",
  "glass_pumpkin",
  "hmac 0.13.0",
- "num-bigint 0.4.8",
+ "num-bigint",
  "num-traits",
  "pbkdf2",
  "sha1 0.11.0",
@@ -1530,7 +1499,7 @@ dependencies = [
  "grammers-crypto",
  "grammers-tl-types",
  "log",
- "num-bigint 0.4.8",
+ "num-bigint",
  "sha1 0.11.0",
 ]
 
@@ -2537,17 +2506,6 @@ checksum = "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367"
 dependencies = [
  "num-integer",
  "num-traits",
-]
-
-[[package]]
-name = "num-bigint"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "93e7820bc0a80a0238e650327316f929ba18d5be054b647490a3a6a339f3e7c0"
-dependencies = [
- "num-integer",
- "num-traits",
- "rand_core",
 ]
 
 [[package]]
@@ -3589,16 +3547,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "serdect"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "66cf8fedced2fcf12406bcb34223dffb92eaf34908ede12fed414c82b7f00b3e"
-dependencies = [
- "base16ct",
- "serde",
-]
-
-[[package]]
 name = "sha1"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3952,6 +3900,7 @@ dependencies = [
  "derive_more",
  "eyre",
  "futures-util",
+ "glass_pumpkin",
  "grammers-client",
  "grammers-mtsender",
  "grammers-session",

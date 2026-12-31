@@ -26,6 +26,8 @@ Open a topic file in `$EDITOR` (uses fzf for pattern matching):
 ```sh
 tg open           # fzf over all topics
 tg open journal   # open if unique match, else fzf
+tg open --scope 3d            # read-only view of all topics' messages, 3 days back
+tg open --scope 12-25:12-28   # same, for a date range (inclusive, UTC; bounds also take YYYY-MM-DDTHH:MM)
 ```
 
 #### Send

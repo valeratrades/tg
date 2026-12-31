@@ -67,6 +67,9 @@ enum Commands {
 	/// ```sh
 	/// tg open           # fzf over all topics
 	/// tg open journal   # open if unique, else fzf
+	/// tg open --scope 3d                      # read-only view of all topics' messages, 3 days back
+	/// tg open --scope 12-25:12-28             # same, for a date range (inclusive)
+	/// tg open --scope 2026-12-30T08:00:12-31  # bounds can carry a time (UTC)
 	/// ```
 	Open(OpenArgs),
 	/// Pull messages from Telegram for all configured forum groups
@@ -183,6 +186,9 @@ struct SaveFileArgs {
 struct OpenArgs {
 	/// Pattern to match topic name (uses fzf if multiple matches)
 	pattern: Option<String>,
+	/// Open messages of all topics from a timeframe back (`3d`), or a `<from>:<to>` range (UTC), aggregated in a read-only tmp file
+	#[arg(short, long, conflicts_with = "pattern")]
+	scope: Option<since::Scope>,
 }
 #[derive(Args, Clone, Debug)]
 struct PullArgs {
@@ -422,6 +428,7 @@ async fn run(command: Commands, token: Option<String>, settings: Arc<LiveSetting
 			let settings_for_pull = Arc::clone(&settings);
 			crate::mtproto::with_client(&settings, |client| async move { pull::pull(&settings_for_pull, &mtproto::Telegram::Real(client)).await }).await?;
 		}
+		Commands::Open(OpenArgs { scope: Some(scope), .. }) => since::open_scope(scope).await?,
 		Commands::Open(args) => {
 			let path = resolve_topic_path(args.pattern.as_deref())?;
 

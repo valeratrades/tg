@@ -1,4 +1,4 @@
-use std::{fmt::Write as _, io::Write as _};
+use std::{collections::BTreeMap, fmt::Write as _, io::Write as _};
 
 use eyre::Result;
 use jiff::civil::Date;
@@ -60,6 +60,8 @@ pub(crate) fn load_all_messages() -> Vec<RawMessage> {
 
 	for (group_id, group) in &metadata.groups {
 		let group_name = group.name.as_deref().unwrap_or(&format!("group_{group_id}")).to_string();
+		let mut group_messages = Vec::new();
+		let mut dated = BTreeMap::new();
 
 		for (topic_id, topic_name) in &group.topics {
 			let file_path = topic_filepath(*group_id, *topic_id, &metadata);
@@ -69,20 +71,33 @@ pub(crate) fn load_all_messages() -> Vec<RawMessage> {
 			};
 
 			let date_map = crate::build_message_date_map(&content, current_year, today);
-			let parsed = crate::sync::parse_file_messages(&content);
-
-			for (msg_id, parsed_msg) in parsed {
-				let date = date_map.get(&msg_id).copied().unwrap_or(today);
-				all_messages.push(RawMessage {
-					message_id: msg_id,
-					date,
-					time: parsed_msg.time,
-					content: parsed_msg.content,
-					is_voice: parsed_msg.is_voice,
-					group_name: group_name.clone(),
-					topic_name: topic_name.clone(),
-				});
+			for (msg_id, parsed_msg) in crate::sync::parse_file_messages(&content) {
+				if let Some(date) = date_map.get(&msg_id) {
+					dated.insert(msg_id, (*date, parsed_msg.time));
+				}
+				group_messages.push((topic_name, msg_id, parsed_msg));
 			}
+		}
+
+		for (topic_name, msg_id, parsed_msg) in group_messages {
+			// messages above a file's first date header take the date of their neighbour by id: ids grow with time across the whole group
+			let date = match (dated.range(..=msg_id).next_back(), dated.range(msg_id..).next()) {
+				(Some((_, (date, Some(prev)))), _) if parsed_msg.time.is_some_and(|t| t < *prev) => date.tomorrow().expect("message dates are nowhere near the calendar's end"),
+				(Some((_, (date, _))), _) | (None, Some((_, (date, _)))) => *date,
+				(None, None) => {
+					eprintln!("Warning: skipping msg:{msg_id} in {group_name}/{topic_name}: no message in the group has a date");
+					continue;
+				}
+			};
+			all_messages.push(RawMessage {
+				message_id: msg_id,
+				date,
+				time: parsed_msg.time,
+				content: parsed_msg.content,
+				is_voice: parsed_msg.is_voice,
+				group_name: group_name.clone(),
+				topic_name: topic_name.clone(),
+			});
 		}
 	}
 

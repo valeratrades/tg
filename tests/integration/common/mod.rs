@@ -70,10 +70,15 @@ test = "-100{GROUP_ID}/{TOPIC_ID}"
 		let child = self.cmd().args(["server", "--mock"]).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().unwrap();
 		self.server = Some(child);
 
+		// `Ping` is answered before the Telegram head is up; an empty push needs it, so is refused until then
+		let probe: &[u8] = match self.tmp.path().join("state/tg/mock_offline").exists() {
+			true => br#"{"type":"Ping"}"#,
+			false => br#"{"type":"Push","updates":[]}"#,
+		};
 		for _ in 0..100 {
 			if let Ok(mut s) = std::net::TcpStream::connect(("127.0.0.1", self.port)) {
 				s.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
-				if s.write_all(br#"{"type":"Ping"}"#).is_ok() {
+				if s.write_all(probe).is_ok() {
 					let mut buf = [0u8; 1024];
 					if let Ok(n) = s.read(&mut buf)
 						&& n > 0 && String::from_utf8_lossy(&buf[..n]).contains(r#""success":true"#)
@@ -207,6 +212,13 @@ fn bin() -> PathBuf {
 	path
 }
 
+/// Never repeats within the run: a released `:0` port can be handed to a parallel test, whose server then answers for ours
 fn free_port() -> u16 {
-	std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
+	static NEXT: std::sync::atomic::AtomicU16 = std::sync::atomic::AtomicU16::new(20000); // below the ephemeral range
+	loop {
+		let port = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+		if std::net::TcpListener::bind(("127.0.0.1", port)).is_ok() {
+			return port;
+		}
+	}
 }

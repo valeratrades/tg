@@ -459,7 +459,7 @@ pub(crate) fn format_message_append(
 			(None, false)
 		}
 	} else {
-		(None, false)
+		(Some(format!("\n## {}\n", now.to_zoned(jiff::tz::TimeZone::UTC).strftime("%b %d, %Y"))), false)
 	};
 
 	// Wrap in code block if message has patterns that break our format
@@ -625,6 +625,9 @@ mod tests {
 		}
 
 		insta::assert_snapshot!(formatted_messages, @"
+
+		## Jan 01, 1970
+
 		1970-01-01 06:30:00
 
 		## Jan 03, 1970
@@ -659,6 +662,9 @@ mod tests {
 
 		// Should be wrapped in ```md block
 		insta::assert_snapshot!(formatted, @"
+
+		## Jan 01, 1970
+
 		`````md
 		TODO: integrate resume into the site
 
@@ -679,7 +685,12 @@ mod tests {
 		let now = Timestamp::UNIX_EPOCH;
 		let formatted = format_message_append_with_sender(message, None, now, Some(456), Some("bot"));
 
-		insta::assert_snapshot!(formatted, @"just a simple message <!-- msg:456 00:00:00 bot -->");
+		insta::assert_snapshot!(formatted, @"
+
+		## Jan 01, 1970
+
+		just a simple message <!-- msg:456 00:00:00 bot -->
+		");
 	}
 
 	#[test]

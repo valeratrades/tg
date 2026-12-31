@@ -51,6 +51,9 @@ fn multiline_message_survives_as_code_block() {
 	std::thread::sleep(std::time::Duration::from_millis(2500));
 
 	insta::assert_snapshot!(common::redact(&ctx.read_topic()), @"
+
+	## [DATE]
+
 	`````md
 	zero_fee_arb:4    empty
 	nix:4 <Starship pwd disappearing>    draft
@@ -81,6 +84,9 @@ fn send_after_delete_starts_on_new_line() {
 	insta::assert_snapshot!(common::redact(&ctx.read_topic()), @"
 	## [DATE]
 	kept <!-- msg:10 ts:[TS] -->
+
+	## [DATE]
+
 	`````md
 	a
 	b
